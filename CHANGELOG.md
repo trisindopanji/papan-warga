@@ -12,10 +12,10 @@
 - Menu pemeriksaan rilis GitHub dan panduan upgrade/rollback; belum auto-install.
 - Lisensi Papan Warga Gratis 1.0, pemberitahuan dan jalur pelaporan pungutan tidak sah.
 
-**Batas:** tidak untuk data warga nyata, transaksi sungguhan, atau tanggap darurat. Uji HP fisik, perangkat kamera, produksi HTTPS, lisensi, dan pilot belum selesai.
+**Batas:** tidak untuk data warga nyata, transaksi sungguhan, atau tanggap darurat. Uji HP fisik, perangkat kamera, produksi HTTPS dan pilot belum selesai.
 
 ### Verifikasi prarilis
 - Pemasangan bersih Windows: 117 dependency Composer terkunci, 24 migrasi, 0 akun/RT bawaan; installer menolak pengulangan tanpa mengubah konfigurasi/database.
 - 87 tes Laravel / 1.428 assertions dan 11 tes JavaScript lulus pada salinan bersih dengan sumber terakhir; audit Composer tidak melaporkan advisory saat diperiksa.
 - HTTP lokal halaman login, warga, kebijakan gratis, manifest dan favicon 200. Menu cek pembaruan teruji dengan respons API palsu serta pembacaan rilis publik GitHub.
-- Linux/hosting dan CI jarak jauh belum diverifikasi pada saat pemeriksaan lokal; produksi dan uji perangkat fisik masih terbuka.
+- GitHub Actions Ubuntu/PHP 8.3 berhasil pada pemeriksaan awal: https://github.com/trisindopanji/papan-warga/actions/runs/52054663312. Hosting produksi dan uji perangkat fisik masih terbuka.

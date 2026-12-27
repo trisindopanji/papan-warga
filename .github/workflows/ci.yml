@@ -1,7 +1,8 @@
-name: Pemeriksaan Papan Warga
+name: Pemeriksaan dan rilis Papan Warga
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -38,3 +39,42 @@ jobs:
           php scripts/prepare-local.php
           php artisan papan:doctor
           if php scripts/prepare-local.php; then exit 1; fi
+  release:
+    needs: test
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && github.repository == 'trisindopanji/papan-warga'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Buat paket sumber dan checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-((alpha|beta|rc)(\.[0-9]+)?))?$ ]]
+          grep -Fq "'version' => '${tag#v}'" aplikasi/config/papan-warga.php
+          git archive --format=zip -o "$RUNNER_TEMP/Papan-Warga-$tag.zip" HEAD
+          python3 - "$RUNNER_TEMP/Papan-Warga-$tag.zip" <<'PY'
+          import re, subprocess, sys, zipfile
+          paths = set(subprocess.check_output(["git", "ls-tree", "-r", "--name-only", "HEAD"], text=True).splitlines())
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              files = {n for n in z.namelist() if not n.endswith("/")}
+              assert files == paths, (files-paths, paths-files)
+              forbidden = re.compile(r"(^|/)(\.env(?:\.|$)|vendor/|node_modules/|[^/]*\.sqlite(?:-|$)|[^/]*\.key$|auth\.json$)")
+              assert not [f for f in files if forbidden.search(f) and not f.endswith(".env.example")]
+          PY
+          (cd "$RUNNER_TEMP" && sha256sum "Papan-Warga-$tag.zip" > "Papan-Warga-$tag.zip.sha256")
+      - name: Terbitkan rilis resmi setelah tes lulus
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          flags=(--verify-tag)
+          if [[ "$tag" == *-* ]]; then flags+=(--prerelease --latest=false); else flags+=(--latest); fi
+          gh release create "$tag" "$RUNNER_TEMP/Papan-Warga-$tag.zip" "$RUNNER_TEMP/Papan-Warga-$tag.zip.sha256" "${flags[@]}" --title "Papan Warga $tag" --notes-file CHANGELOG.md
