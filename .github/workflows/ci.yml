@@ -1,0 +1,40 @@
+name: Pemeriksaan Papan Warga
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: aplikasi
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          extensions: pdo_sqlite, mbstring, openssl, curl, fileinfo
+          tools: composer:v2
+          coverage: none
+      - name: Dependensi terkunci
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Validasi Composer
+        run: composer validate --no-check-publish
+      - name: Tes PHP terisolasi
+        run: php artisan test --compact
+      - name: Tes JavaScript
+        run: node --test tests/js/*.test.cjs
+      - name: Audit dependensi
+        run: composer audit --locked --no-interaction
+      - name: Pemasangan bersih
+        run: |
+          php scripts/prepare-local.php
+          php artisan papan:doctor
+          if php scripts/prepare-local.php; then exit 1; fi

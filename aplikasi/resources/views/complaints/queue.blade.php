@@ -1,0 +1,8 @@
+@extends('layouts.papan-warga')
+@section('title','Aduan warga')
+@section('content')
+<div class="sectionhead"><p class="eyebrow">Pelayanan lingkungan</p><h1>Aduan warga</h1><p class="muted">Tinjau laporan non-darurat dan catat tindak lanjut. Data pelapor tidak dipublikasikan.</p></div>
+<section class="panel"><form method="get" action="{{ route('complaints.queue') }}"><label for="status">Filter status</label><select id="status" name="status"><option value="">Semua</option>@foreach($statuses as $id=>$label)<option value="{{ $id }}" @selected($filter===$id)>{{ $label }}</option>@endforeach</select><button class="secondary" type="submit">Tampilkan</button></form>
+<ul class="announcement-list">@forelse($complaints as $complaint)<li class="announcement-row"><div class="announcement-top"><span class="badge {{ in_array($complaint->status,['resolved','withdrawn'],true)?'off':'' }}">{{ $statuses[$complaint->status] }}</span><small>{{ $categories[$complaint->category] }}</small></div><h3>{{ $complaint->title }}</h3><p>Pelapor: {{ $complaint->resident_name }}</p><a class="edit-link" href="{{ route('complaints.admin-show',$complaint->id) }}">Buka aduan</a></li>@empty<li class="empty">Belum ada aduan pada status ini.</li>@endforelse</ul>
+<nav class="pages" aria-label="Halaman aduan">@if($complaints->previousPageUrl())<a href="{{ $complaints->previousPageUrl() }}">Sebelumnya</a>@endif<span>Halaman {{ $complaints->currentPage() }} dari {{ $complaints->lastPage() }}</span>@if($complaints->nextPageUrl())<a href="{{ $complaints->nextPageUrl() }}">Berikutnya</a>@endif</nav></section>
+@endsection

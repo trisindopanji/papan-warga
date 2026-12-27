@@ -1,0 +1,3 @@
+@if($case->latitude !== null && $case->longitude !== null)
+<div class="notice gps-result"><strong>Lokasi perangkat dilaporkan</strong><p>{{ number_format((float)$case->latitude,6,'.','') }}, {{ number_format((float)$case->longitude,6,'.','') }}</p><p>Akurasi dilaporkan ±{{ number_format((float)$case->accuracy_m,0,',','.') }} meter · {{ \Illuminate\Support\Carbon::parse($case->located_at,'UTC')->setTimezone('Asia/Jakarta')->format('d/m/Y H:i:s') }} WIB</p><p class="hint">Koordinat dilaporkan browser, dapat tidak akurat atau dimanipulasi. Konfirmasi patokan dengan pelapor.</p></div>
+@else<p class="hint">Lokasi manual; tidak ada koordinat perangkat.</p>@endif

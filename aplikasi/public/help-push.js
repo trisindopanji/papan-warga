@@ -1,0 +1,10 @@
+(function(){
+ const p=document.querySelector('[data-help-push]');if(!p)return;
+ const en=p.querySelector('[data-push-enable]'),dis=p.querySelector('[data-push-disable]'),status=p.querySelector('[data-push-status]');
+ if(!window.isSecureContext||!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){status.textContent='Browser ini belum mendukung push. Gunakan HTTPS dan browser yang sesuai.';return;}
+ let reg,key;try{key=Uint8Array.from(atob(p.dataset.public.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));}catch{status.textContent='Konfigurasi push belum valid.';return;}
+ const request=async(method,body)=>{const res=await fetch(p.dataset.url,{method,credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':p.dataset.csrf},body:JSON.stringify(body)});if(!res.ok)throw new Error('Failed');};
+ navigator.serviceWorker.ready.then(async r=>{reg=r;const sub=await r.pushManager.getSubscription();en.disabled=false;dis.disabled=!sub;status.textContent=sub?'Langganan browser ada. Aktifkan kembali untuk akun ini, atau nonaktifkan.':'Belum diaktifkan.';}).catch(()=>{status.textContent='Service worker tidak siap.';});
+ en.addEventListener('click',async()=>{en.disabled=true;try{if(await Notification.requestPermission()!=='granted')throw new Error();const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});await request('POST',sub.toJSON());dis.disabled=false;status.textContent='Langganan tersimpan. Tunggu uji pengiriman; belum menjamin notifikasi tampil.';}catch{status.textContent='Belum aktif. Periksa izin, koneksi, atau hapus langganan lama.';dis.disabled=false;}finally{en.disabled=false;}});
+ dis.addEventListener('click',async()=>{dis.disabled=true;try{const sub=await reg.pushManager.getSubscription();if(sub){await request('DELETE',{endpoint:sub.endpoint});await sub.unsubscribe();}status.textContent='Notifikasi dinonaktifkan pada perangkat ini.';}catch{status.textContent='Belum berhasil dinonaktifkan. Coba lagi atau cabut izin browser.';dis.disabled=false;}});
+})();

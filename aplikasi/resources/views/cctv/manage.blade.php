@@ -1,0 +1,12 @@
+@extends('layouts.papan-warga')
+@section('title','Izin CCTV latihan')
+@section('content')
+<section class="hero"><h1>{{ $camera->name }}</h1><p>{{ $camera->code }} · {{ $camera->zone }} · {{ $camera->enabled?'Aktif':'Nonaktif' }}</p><p>Tidak ada video nyata. Izin bersifat per kamera, per akun dan sementara.</p><a href="{{ route('cctv.admin') }}">Kembali</a></section>
+@if(session('success'))<div class="notice">{{ session('success') }}</div>@endif
+@if($errors->any())<div class="notice error"><ul>@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>@endif
+<section class="panel"><h2>Status kamera</h2><form method="post" action="{{ route('cctv.state',$camera->id) }}">@csrf<input name="version" type="hidden" value="{{ $camera->access_version }}"><input name="enabled" type="hidden" value="{{ $camera->enabled?'0':'1' }}"><p>Perubahan status mencabut seluruh izin kamera.</p>@include('cctv.confirm')<button>{{ $camera->enabled?'Nonaktifkan':'Aktifkan' }}</button></form></section>
+@if($camera->enabled)<section class="panel"><h2>Berikan izin lihat sementara</h2><form method="get"><label>Cari nama akun<input name="q" value="{{ $search }}" maxlength="100"></label><button class="secondary">Cari</button></form>
+<form method="post" action="{{ route('cctv.grant',$camera->id) }}">@csrf<input name="version" type="hidden" value="{{ $camera->access_version }}"><label>Akun terverifikasi (maksimal 250 hasil)<select name="user_id" required><option value="">Pilih</option>@foreach($users as $u)<option value="{{ $u->id }}">{{ $u->name }} ({{ $u->role }})</option>@endforeach</select></label><label>Masa berlaku<select name="minutes"><option value="60">1 jam</option><option value="1440">1 hari</option><option value="10080">7 hari</option></select></label>@include('cctv.confirm')<button>Berikan izin latihan</button></form></section>@endif
+<section class="panel"><h2>Izin tercatat belum dicabut dan belum kedaluwarsa</h2><p class="muted">Perubahan versi akun juga membuat izin tidak berlaku.</p>@forelse($grants as $g)<article class="panel"><h3>{{ $g->name }}</h3><p>Berlaku sampai {{ $g->expires_at }}</p><form method="post" action="{{ route('cctv.revoke',[$camera->id,$g->id]) }}">@csrf @include('cctv.confirm')<button>Cabut izin</button></form></article>@empty<p>Belum ada izin.</p>@endforelse</section>
+<section class="panel"><h2>Audit 30 terbaru</h2>@forelse($audit as $a)<p>{{ $a->created_at }} · {{ $a->action }} · {{ $a->reason }}</p>@empty<p>Belum ada aktivitas.</p>@endforelse</section>
+@endsection

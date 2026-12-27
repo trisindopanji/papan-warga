@@ -1,0 +1,55 @@
+# Local secrets, personal data and generated files
+**/.env
+**/.env.*
+!**/.env.example
+**/auth.json
+**/*.key
+**/*.pem
+**/*.pfx
+**/*.p12
+**/*.sqlite
+**/*.sqlite-*
+**/*.sqlite3
+**/*.db
+**/*.sql
+**/*.log
+**/vendor/
+**/node_modules/
+**/backups/
+**/backup/
+**/*.zip
+**/*.7z
+**/*.tar.gz
+**/.DS_Store
+**/Thumbs.db
+**/.phpunit.result.cache
+**/.phpunit.cache/
+**/.vscode/
+**/.idea/
+# Runtime data uses nested .gitignore placeholders only
+/aplikasi/storage/app/private/*
+!/aplikasi/storage/app/private/.gitignore
+/aplikasi/storage/app/public/*
+!/aplikasi/storage/app/public/.gitignore
+/aplikasi/storage/framework/sessions/*
+!/aplikasi/storage/framework/sessions/.gitignore
+/aplikasi/storage/framework/views/*
+!/aplikasi/storage/framework/views/.gitignore
+/aplikasi/storage/logs/*
+!/aplikasi/storage/logs/.gitignore
+/aplikasi/bootstrap/cache/*
+!/aplikasi/bootstrap/cache/.gitignore
+/aplikasi/public/storage
+/aplikasi/public/hot
+/aplikasi/public/build/
+
+# Prototype kept locally pending embedded illustration rights review.
+/prototipe/
+/index.html
+
+# Internal development notes retained locally, not part of public app.
+/FONDASI.md
+/LISENSI_USULAN.md
+/aplikasi/STATUS_PENGEMBANGAN.md
+/aplikasi/CHECKLIST_RILIS.md
+/aplikasi/ARAH_DISTRIBUSI.md

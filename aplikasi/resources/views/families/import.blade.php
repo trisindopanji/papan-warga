@@ -1,0 +1,13 @@
+@extends('layouts.papan-warga')
+@section('title','Impor keluarga')
+@section('content')
+<section class="hero"><h1>Impor keluarga dan anggota</h1><p>Impor rumah terlebih dahulu. Kode keluarga internal, bukan nomor KK/NIK. Data yang sudah ada tidak ditimpa.</p><a class="button secondary" href="{{ route('families.index') }}">Kembali ke keluarga</a></section>
+@if(session('success'))<div class="notice" role="status">{{ session('success') }}</div>@endif
+@if($errors->any())<div class="notice error" role="alert"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
+<section class="panel residence-card"><h2>1. Siapkan file</h2><a class="button secondary" href="{{ route('families.import.template') }}">Unduh template CSV</a><p>Kolom kode_rumah, kode_keluarga, kepala_keluarga, nama_anggota, hubungan. Satu keluarga boleh memiliki beberapa baris anggota. Untuk tanpa anggota, biarkan dua kolom terakhir kosong. Hubungan: pasangan, anak, orang_tua, saudara, lainnya. Maks. 500 baris.</p><form method="post" enctype="multipart/form-data" action="{{ route('families.import.preview') }}">@csrf<label for="csv">File CSV UTF-8</label><input id="csv" name="csv" type="file" accept=".csv" required><button type="submit">Pratinjau</button></form></section>
+@if($preview)<section class="panel residence-card"><h2>2. Tinjau hasil</h2><p>{{ count($preview['new']) }} keluarga baru, {{ $preview['skipped'] }} keluarga sudah ada (dilewati).</p>
+@if($preview['errors'])<div class="notice error"><strong>Perbaiki file sebelum impor.</strong><ul>@foreach($preview['errors'] as $e)<li>Baris {{ $e['line'] }}: {{ $e['reason'] }}</li>@endforeach</ul></div>@endif
+@foreach($preview['new'] as $f)<article class="panel"><h3>{{ $f['code'] }} / {{ $f['house'] }}</h3><p>Kepala: {{ $f['head'] }}</p><ul>@foreach($f['members'] as $m)<li>{{ $m['name'] }} ({{ $m['relationship'] }})</li>@endforeach</ul></article>@endforeach
+@if(!$preview['errors'] && $preview['new'])<form method="post" action="{{ route('families.import.commit') }}">@csrf<input type="hidden" name="batch_key" value="{{ $preview['token'] }}"><label><input type="checkbox" name="confirmed" value="1" required> Saya sudah memeriksa pratinjau dan hanya menambahkan data baru.</label><button type="submit">Konfirmasi impor</button></form>@endif</section>@endif
+<section class="panel residence-card"><h2>Riwayat impor</h2>@forelse($history as $b)<p>{{ $b->created_at }}: {{ $b->families_created }} keluarga, {{ $b->members_created }} anggota, {{ $b->families_skipped }} dilewati.</p>@empty<p>Belum ada impor.</p>@endforelse{{ $history->links() }}</section>
+@endsection
