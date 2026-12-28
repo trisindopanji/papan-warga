@@ -25,6 +25,6 @@ self.addEventListener('fetch', event => {
 });
 self.addEventListener('notificationclick',event=>{
     event.notification.close();
-    const path=event.notification.data?.kind==='new'?'respons-bantuan':'bantuan';
+    const path='bantuan/pemberitahuan';
     event.waitUntil(self.clients.openWindow(new URL(path,self.registration.scope).href));
 });

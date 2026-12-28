@@ -122,6 +122,24 @@ final class LocalBackup
         if (! $db->query("SELECT name FROM sqlite_master WHERE type='table' AND name='dues_receipts'")->fetchColumn()) {
             throw new RuntimeException('Schema database belum siap untuk backup terpadu.');
         }
+        // Information attachments are stored in the database itself and included in the snapshot.
+        // Reject a backup if any retained content has already been corrupted.
+        if ($db->query("SELECT name FROM sqlite_master WHERE type='table' AND name='info_attachments'")->fetchColumn()) {
+            foreach ($db->query('SELECT bytes, sha256, content_base64 FROM info_attachments') as $row) {
+                $content = base64_decode($row['content_base64'], true);
+                if ($content === false || (int) $row['bytes'] < 1 || (int) $row['bytes'] > 1048576 || strlen($content) !== (int) $row['bytes'] || ! hash_equals($row['sha256'], hash('sha256', $content))) {
+                    throw new RuntimeException('Integritas lampiran informasi gagal.');
+                }
+            }
+        }
+        if ($db->query("SELECT name FROM sqlite_master WHERE type='table' AND name='community_logos'")->fetchColumn()) {
+            foreach ($db->query('SELECT bytes, sha256, content_base64 FROM community_logos') as $row) {
+                $content = base64_decode($row['content_base64'], true);
+                if ($content === false || (int) $row['bytes'] < 1 || (int) $row['bytes'] > 524288 || strlen($content) !== (int) $row['bytes'] || ! hash_equals($row['sha256'], hash('sha256', $content))) {
+                    throw new RuntimeException('Integritas logo lingkungan gagal.');
+                }
+            }
+        }
         $records = [];
         foreach ($db->query('SELECT storage_key, bytes, sha256 FROM dues_receipts')->fetchAll(PDO::FETCH_ASSOC) as $row) {
             $key = $row['storage_key'];

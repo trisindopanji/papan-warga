@@ -62,31 +62,42 @@ class HelpPushTest extends TestCase
     public function test_event_outbox_scope_duplicate_and_mock_delivery(): void
     {
         [$admin,$other,$finance,$w] = $this->setupUsers();
+        $neighbor = User::factory()->create(['community_id' => 1, 'role' => 'warga']);
+        DB::table('users')->where('id', $neighbor->id)->update(['resident_status' => 'approved', 'resident_access_version' => 1]);
         foreach ([[$admin, 'admin'], [$other, 'other']] as [$u,$n]) {
             $this->actingAs($u)->postJson('/notifikasi-latihan', $this->sub($n))->assertOk();
         }
+        $this->actingAs($neighbor->fresh())->withSession(['resident_access_version' => 1])->postJson('/notifikasi-latihan', $this->sub('neighbor'))->assertOk();
         $this->actingAs($w)->withSession(['resident_access_version' => 1])->postJson('/notifikasi-latihan', $this->sub('resident'))->assertOk();
         $d = $this->newHelp();
         $this->post('/bantuan', $d)->assertRedirect();
         $this->post('/bantuan', $d)->assertRedirect();
-        $this->assertDatabaseCount('push_deliveries', 1);
+        $this->assertDatabaseCount('push_deliveries', 3);
         $calls = [];
         $sender = function ($s, $p) use (&$calls) {
-            $calls[] = [$s['endpoint'], $p];
+            $calls[$s['endpoint']] = $p;
 
             return 'accepted';
         };
-        $this->assertSame(['accepted' => 1, 'failed' => 0, 'skipped' => 0], HelpPush::drain($sender));
-        $this->assertSame([[$this->sub('admin')['endpoint'], ['kind' => 'new']]], $calls);
+        $this->assertSame(['accepted' => 3, 'failed' => 0, 'skipped' => 0], HelpPush::drain($sender));
+        foreach (['admin', 'neighbor', 'resident'] as $recipient) {
+            $this->assertSame(['kind' => 'new'], $calls[$this->sub($recipient)['endpoint']]);
+        }
+        $this->assertArrayNotHasKey($this->sub('other')['endpoint'], $calls);
         $this->assertSame(['accepted' => 0, 'failed' => 0, 'skipped' => 0], HelpPush::drain($sender));
         $id = DB::table('help_requests')->value('id');
+        $calls = [];
         $this->actingAs($admin)->post('/respons-bantuan/'.$id, ['next' => 'accepted'])->assertRedirect();
-        $this->assertSame(['accepted' => 1, 'failed' => 0, 'skipped' => 0], HelpPush::drain($sender));
-        $this->assertSame([$this->sub('resident')['endpoint'], ['kind' => 'update']], $calls[1]);
+        $this->assertSame(['accepted' => 3, 'failed' => 0, 'skipped' => 0], HelpPush::drain($sender));
+        foreach (['admin', 'neighbor', 'resident'] as $recipient) {
+            $this->assertSame(['kind' => 'update'], $calls[$this->sub($recipient)['endpoint']]);
+        }
         $this->post('/respons-bantuan/'.$id, ['next' => 'enroute'])->assertRedirect();
-        DB::table('users')->where('id', $w->id)->update(['resident_access_version' => 2]);
-        $this->assertSame(['accepted' => 0, 'failed' => 0, 'skipped' => 1], HelpPush::drain($sender));
-        $this->assertCount(2, $calls);
+        DB::table('users')->where('id', $neighbor->id)->update(['resident_access_version' => 2]);
+        $calls = [];
+        $this->assertSame(['accepted' => 2, 'failed' => 0, 'skipped' => 1], HelpPush::drain($sender));
+        $this->assertArrayNotHasKey($this->sub('neighbor')['endpoint'], $calls);
+        $this->assertArrayNotHasKey($this->sub('other')['endpoint'], $calls);
     }
 
     public function test_default_disabled_and_no_real_delivery(): void
@@ -95,7 +106,7 @@ class HelpPushTest extends TestCase
         config(['papan-push.enabled' => false]);
         $this->actingAs($a)->postJson('/notifikasi-latihan', $this->sub('a'))->assertStatus(503);
         $this->artisan('papan:push-drain', ['--send' => true])->assertExitCode(1);
-        $this->assertDatabaseCount('push_subscriptions',0);
-        $this->assertDatabaseCount('push_deliveries',0);
+        $this->assertDatabaseCount('push_subscriptions', 0);
+        $this->assertDatabaseCount('push_deliveries', 0);
     }
 }

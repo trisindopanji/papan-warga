@@ -13,8 +13,8 @@ try {
     if (!(Get-Command php -ErrorAction SilentlyContinue) -or !(Get-Command composer -ErrorAction SilentlyContinue)) {
         throw 'PHP dan Composer harus tersedia di PATH.'
     }
-    & php -r 'exit(PHP_VERSION_ID >= 80300 && extension_loaded("pdo_sqlite") && extension_loaded("mbstring") && extension_loaded("openssl") && extension_loaded("fileinfo") && extension_loaded("curl") ? 0 : 1);'
-    if ($LASTEXITCODE -ne 0) { throw 'PHP minimal 8.3 serta pdo_sqlite, mbstring, openssl, fileinfo, curl wajib tersedia.' }
+    & php -r 'exit(PHP_VERSION_ID >= 80300 && extension_loaded("pdo_sqlite") && extension_loaded("mbstring") && extension_loaded("openssl") && extension_loaded("fileinfo") && extension_loaded("curl") && (extension_loaded("bcmath") || extension_loaded("gmp")) ? 0 : 1);'
+    if ($LASTEXITCODE -ne 0) { throw 'PHP minimal 8.3 serta pdo_sqlite, mbstring, openssl, fileinfo, curl, dan BCMath atau GMP wajib tersedia.' }
     if (!(Test-Path -LiteralPath 'composer.lock')) { throw 'composer.lock tidak ditemukan.' }
     # Isolate command environment before Composer invokes artisan package discovery.
     $db = Join-Path $root 'database/database.sqlite'

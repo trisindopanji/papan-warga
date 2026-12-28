@@ -28,7 +28,7 @@ class UpdateCheckTest extends TestCase
         $this->get('/pembaruan')->assertRedirect('/login');
         $this->actingAs($k)->get('/pembaruan')->assertForbidden();
         $this->post('/pembaruan/periksa')->assertForbidden();
-        $this->actingAs($a)->get('/pembaruan')->assertOk()->assertSee('0.1.0-alpha.1');
+        $this->actingAs($a)->get('/pembaruan')->assertOk()->assertSee(config('papan-warga.version'))->assertSee('papan:upgrade-stage')->assertSee('tidak otomatis mengalihkan layanan');
         Http::assertNothingSent();
         $this->post('/pembaruan/periksa')->assertOk()->assertSee('Versi baru 0.2.0')->assertDontSee('evil.example')->assertSee(ReleaseCheck::PAGE.'/tag/v0.2.0');
         Http::assertSent(fn ($request) => str_starts_with($request->url(), ReleaseCheck::API) && ! $request->hasHeader('Authorization') && $request->method() === 'GET');

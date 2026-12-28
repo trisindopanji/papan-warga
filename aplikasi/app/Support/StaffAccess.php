@@ -16,8 +16,8 @@ final class StaffAccess
     ];
 
     private const PERMISSIONS = [
-        'admin' => ['dashboard', 'registry', 'verification', 'communication', 'complaints', 'emergency', 'finance', 'recovery', 'settings', 'staff'],
-        'ketua' => ['dashboard', 'communication', 'complaints', 'emergency'],
+        'admin' => ['dashboard', 'registry', 'verification', 'communication', 'complaints', 'emergency', 'finance', 'finance_review', 'recovery', 'settings', 'staff'],
+        'ketua' => ['dashboard', 'communication', 'complaints', 'emergency', 'finance_review'],
         'sekretaris' => ['dashboard', 'registry', 'verification', 'communication'],
         'bendahara' => ['dashboard', 'finance'],
     ];

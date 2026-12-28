@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\CashGovernance;
 use App\Support\StaffAccess;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
@@ -73,7 +74,7 @@ class CashController extends Controller
         return view('cash.index', [
             'period' => $period, 'report' => $report, 'current' => $this->sums($this->entries($cid)),
             'entries' => $this->reportQuery($cid, $report)->paginate(25)->withQueryString(),
-            'sources' => self::SOURCES, 'key' => (string) Str::uuid(),
+            'sources' => self::SOURCES, 'key' => (string) Str::uuid(), 'approvalEnabled' => CashGovernance::enabled($cid), 'closedThrough' => CashGovernance::through($cid),
         ]);
     }
 
@@ -95,6 +96,14 @@ class CashController extends Controller
                 if ($this->entries($cid)->where('submission_key', $data['submission_key'])->exists()) {
                     return;
                 }
+                CashGovernance::assertOpen($cid, $data['entry_date']);
+                if (CashGovernance::enabled($cid)) {
+                    DB::table('cash_proposals')->insertOrIgnore([
+                        'community_id' => $cid, 'submission_key' => $data['submission_key'], 'direction' => $data['direction'], 'amount' => $data['amount'], 'entry_date' => $data['entry_date'], 'description' => $data['description'], 'submitted_by' => $actor, 'status' => 'pending', 'created_at' => now(), 'updated_at' => now(),
+                    ]);
+
+                    return;
+                }
                 if ($data['direction'] === 'expense' && (int) $data['amount'] > $this->sums($this->entries($cid))['balance']) {
                     throw ValidationException::withMessages(['amount' => 'Pengeluaran melebihi saldo kas contoh yang tercatat.']);
                 }
@@ -110,7 +119,7 @@ class CashController extends Controller
             }
         }
 
-        return redirect()->route('cash.index', ['period' => substr($data['entry_date'], 0, 7)])->with('success', 'Transaksi kas contoh dicatat.');
+        return redirect()->route('cash.index', ['period' => substr($data['entry_date'], 0, 7)])->with('success', CashGovernance::enabled($cid) ? 'Pengajuan transaksi menunggu persetujuan.' : 'Transaksi kas contoh dicatat.');
     }
 
     public function reverse(Request $request, int $id)
@@ -131,6 +140,7 @@ class CashController extends Controller
                 if ($this->entries($cid)->where('reverses_entry_id', $id)->exists()) {
                     return;
                 }
+                CashGovernance::assertOpen($cid, $today, 'reason');
                 if ($entry->source === 'dues') {
                     $payment = DB::table('dues_payments')->where('community_id', $cid)->where('id', $entry->payment_id)->where('status', 'verified')->lockForUpdate()->first();
                     if (! $payment || (int) $payment->amount !== (int) $entry->amount) {

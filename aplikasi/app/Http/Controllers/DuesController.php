@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\CashGovernance;
 use App\Support\ReceiptFile;
 use App\Support\StaffAccess;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -168,7 +169,11 @@ class DuesController extends Controller
             throw ValidationException::withMessages(['amount' => 'Nominal melebihi sisa tagihan.']);
         }
         try {
-            DB::table('dues_payments')->insert($data + ['community_id' => $bill->community_id, 'bill_id' => $bill->id, 'submitted_by' => $actor, 'status' => 'pending', 'created_at' => now(), 'updated_at' => now()]);
+            DB::transaction(function () use ($data, $bill, $actor) {
+                DB::table('communities')->where('id', $bill->community_id)->lockForUpdate()->first();
+                CashGovernance::assertOpen((int) $bill->community_id, $data['payment_date'], 'payment_date');
+                DB::table('dues_payments')->insert($data + ['community_id' => $bill->community_id, 'bill_id' => $bill->id, 'submitted_by' => $actor, 'status' => 'pending', 'created_at' => now(), 'updated_at' => now()]);
+            });
         } catch (UniqueConstraintViolationException $e) {
             if (! DB::table('dues_payments')->where('bill_id', $bill->id)->where('submitted_by', $actor)->where('submission_key', $data['submission_key'])->exists()) {
                 throw $e;
@@ -194,6 +199,7 @@ class DuesController extends Controller
                 if ($p->status !== 'pending') {
                     throw ValidationException::withMessages(['payment' => 'Pembayaran tidak berstatus menunggu verifikasi.']);
                 }
+                CashGovernance::assertOpen($cid, $p->payment_date, 'payment');
                 $key = $p->method === 'transfer' ? hash('sha256', Str::lower(trim($p->reference))) : null;
                 $changed = DB::table('dues_payments')->where('community_id', $cid)->where('bill_id', $bill->id)->where('id', $payment)->where('status', 'pending')->update([
                     'status' => 'verified', 'verified_transfer_key' => $key, 'reviewed_by' => $actor, 'reviewed_at' => now(), 'updated_at' => now(),

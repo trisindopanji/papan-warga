@@ -7,11 +7,16 @@
     const message = root.querySelector('[data-gps-message]');
     const manual = document.querySelector('[data-gps-manual]');
     const fields = ['lat','lon','accuracy','time'].map(key => root.querySelector('[data-gps-'+key+']'));
+    const atHome = document.querySelector('[data-help-at-home]');
+    const house = document.querySelector('[data-help-house]');
+    const syncRequired = () => { manual.required = !fields[0].value && !atHome?.checked && !house?.value?.trim(); };
+    atHome?.addEventListener('change', syncRequired);
+    house?.addEventListener('input', syncRequired);
     let generation = 0;
     const reset = (text) => {
         generation++;
         fields.forEach(field => field.value = '');
-        clearButton.hidden = true; manual.required = true; button.disabled = false;
+        clearButton.hidden = true; syncRequired(); button.disabled = false;
         message.textContent = text;
     };
     reset('Lokasi belum diambil. Isi patokan manual atau ambil lokasi perangkat.');

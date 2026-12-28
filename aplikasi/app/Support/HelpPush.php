@@ -11,7 +11,7 @@ final class HelpPush
 {
     public static function ready(): bool
     {
-        return app()->environment('local', 'testing') && config('papan-push.enabled') && config('papan-push.public') && config('papan-push.private') && config('papan-push.subject');
+        return (extension_loaded('bcmath') || extension_loaded('gmp')) && app()->environment('local', 'testing') && config('papan-push.enabled') && config('papan-push.public') && config('papan-push.private') && config('papan-push.subject');
     }
 
     public static function allowed(User $u): bool
@@ -46,19 +46,15 @@ final class HelpPush
 
     public static function enqueue(int $caseId, int $eventId, string $status): void
     {
-        if (! self::ready() || $status === 'cancelled') {
+        if (! self::ready()) {
             return;
         }
         $case = DB::table('help_requests')->where('id', $caseId)->first();
         if (! $case) {
             return;
         }
-        $subs = DB::table('push_subscriptions')->where('community_id', $case->community_id);
-        if ($status === 'pending') {
-            $subs->whereIn('role', ['admin', 'ketua']);
-        } else {
-            $subs->where('user_id', $case->resident_id)->where('role', 'warga');
-        }
+        $subs = DB::table('push_subscriptions')->where('community_id', $case->community_id)
+            ->whereIn('role', ['admin', 'ketua', 'warga']);
         foreach ($subs->get() as $s) {
             if (! self::eligible($s, User::find($s->user_id))) {
                 continue;
@@ -82,7 +78,7 @@ final class HelpPush
             $e = DB::table('help_request_events')->where('id', $job->event_id)->first();
             $c = $e ? DB::table('help_requests')->where('id', $e->help_request_id)->first() : null;
             $result = 'skipped';
-            if ($s && $c && self::eligible($s, User::find($s->user_id)) && (int) $c->community_id === (int) $s->community_id && Carbon::parse($job->expires_at)->isFuture() && (($job->kind === 'new' && $c->status === 'pending' && in_array($s->role, ['admin', 'ketua'], true)) || ($job->kind === 'update' && $s->role === 'warga' && (int) $c->resident_id === (int) $s->user_id))) {
+            if ($s && $c && self::eligible($s, User::find($s->user_id)) && (int) $c->community_id === (int) $s->community_id && Carbon::parse($job->expires_at)->isFuture() && (($job->kind === 'new' && $c->status === 'pending' && $e->status === 'pending') || ($job->kind === 'update' && $c->status !== 'pending' && $e->status === $c->status))) {
                 try {
                     $data = json_decode(Crypt::decryptString($s->encrypted_subscription), true, 512, JSON_THROW_ON_ERROR);
                     if (! self::endpoint($data['endpoint']) || ! hash_equals($s->endpoint_hash, hash('sha256', $data['endpoint']))) {

@@ -19,6 +19,9 @@ foreach (['pdo_sqlite', 'openssl', 'curl', 'fileinfo', 'mbstring'] as $extension
         stop('Ekstensi PHP wajib tidak tersedia: '.$extension);
     }
 }
+if (! extension_loaded('bcmath') && ! extension_loaded('gmp')) {
+    stop('Aktifkan ekstensi PHP BCMath atau GMP untuk kesiapan Web Push sebelum pemasangan.');
+}
 if (PHP_VERSION_ID < 80300) {
     stop('PHP minimal 8.3 diperlukan.');
 }

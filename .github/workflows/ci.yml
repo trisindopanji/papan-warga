@@ -9,8 +9,14 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      COMPOSER_PROCESS_TIMEOUT: 1200
     defaults:
       run:
         working-directory: aplikasi
@@ -21,11 +27,15 @@ jobs:
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.3'
-          extensions: pdo_sqlite, mbstring, openssl, curl, fileinfo
+          extensions: pdo_sqlite, mbstring, openssl, curl, fileinfo, bcmath
           tools: composer:v2
           coverage: none
-      - name: Dependensi terkunci
-        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Pemasangan bersih dengan dependensi terkunci
+        run: composer setup
+      - name: Verifikasi pemasangan bersih dan perlindungan data
+        run: php scripts/verify-fresh-install.php
+      - name: Pemeriksaan kesehatan
+        run: php artisan papan:doctor
       - name: Validasi Composer
         run: composer validate --no-check-publish
       - name: Tes PHP terisolasi
@@ -34,11 +44,6 @@ jobs:
         run: node --test tests/js/*.test.cjs
       - name: Audit dependensi
         run: composer audit --locked --no-interaction
-      - name: Pemasangan bersih
-        run: |
-          php scripts/prepare-local.php
-          php artisan papan:doctor
-          if php scripts/prepare-local.php; then exit 1; fi
   release:
     needs: test
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && github.repository == 'trisindopanji/papan-warga'

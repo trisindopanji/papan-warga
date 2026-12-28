@@ -32,6 +32,7 @@
       <div class="announcement-top"><span class="badge {{ $announcement->published_at ? '' : 'off' }}">{{ $announcement->published_at ? 'Terbit' : 'Draf' }}</span><small class="muted">{{ \Illuminate\Support\Carbon::parse($announcement->updated_at)->format('d/m/Y') }}</small></div>
       <h3>{{ $announcement->title }}</h3>
       <p class="message-body">{{ $announcement->body }}</p>
+@if(app()->environment('local','testing'))<p><a class="button secondary" href="{{ route('info.files',['pengumuman',$announcement->id]) }}">Lampiran</a></p>@endif
       <div class="form-actions">
         @if($announcement->published_at)
           <form method="post" action="{{ route('announcements.withdraw', $announcement->id) }}">@csrf<button class="secondary" type="submit" aria-label="Tarik {{ $announcement->title }}">Tarik ke draf</button></form>

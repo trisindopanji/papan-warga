@@ -14,4 +14,7 @@
 @endforeach
 <label class="check-row"><input type="checkbox" name="contact_visible" value="1" @checked(old('_token') ? old('contact_visible') : $community->contact_visible)> Tampilkan nomor resmi ini kepada warga terverifikasi.</label><p class="hint">Nomor untuk administrasi, bukan nomor tanggap darurat. Jangan gunakan nomor pribadi tanpa izin.</p>
 <div class="form-actions"><button type="submit">Simpan identitas</button><a class="button secondary" href="{{ route('dashboard') }}">Kembali</a></div></form></section>
+@if(app()->environment('local','testing'))<section class="panel"><h2>Logo lingkungan (opsional)</h2><p>Logo RT akan tampil bersama identitas, tidak menggantikan merek Papan Warga. JPG/PNG 32–1024 piksel, maksimal 512 KB.</p>
+@if(\Illuminate\Support\Facades\DB::table('community_logos')->where('community_id',$community->id)->exists())<p><img src="{{ route('community.logo') }}" alt="Logo RT" style="width:100px;height:100px;object-fit:contain"></p>@endif
+<form method="post" enctype="multipart/form-data" action="{{ route('community.logo.update') }}">@csrf<label>Logo RT<input name="logo" type="file" accept=".png,.jpg,.jpeg" required></label><label class="check-row"><input type="checkbox" name="confirmed" value="1" required> Saya memiliki izin penggunaan logo ini dan setuju mengganti logo RT sebelumnya.</label><button>Simpan logo RT</button></form></section>@endif
 @endsection

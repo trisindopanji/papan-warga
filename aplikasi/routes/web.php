@@ -5,6 +5,8 @@ use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CameraController;
 use App\Http\Controllers\CashController;
+use App\Http\Controllers\CashGovernanceController;
+use App\Http\Controllers\CommunityLogoController;
 use App\Http\Controllers\CommunityProfileController;
 use App\Http\Controllers\ComplaintController;
 use App\Http\Controllers\DuesBatchController;
@@ -15,6 +17,7 @@ use App\Http\Controllers\HelpPushController;
 use App\Http\Controllers\HelpRequestController;
 use App\Http\Controllers\HouseController;
 use App\Http\Controllers\HouseImportController;
+use App\Http\Controllers\InfoAttachmentController;
 use App\Http\Controllers\ResidentController;
 use App\Http\Controllers\ResidentFamilyController;
 use App\Http\Controllers\ResidentRecoveryController;
@@ -61,6 +64,9 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/bantuan', [HelpRequestController::class, 'index'])->name('help.index');
+    Route::get('/bantuan/pantau', [HelpRequestController::class, 'communityBoard'])->name('help.community');
+    Route::get('/bantuan/pantau/ringkasan', [HelpRequestController::class, 'communityLive'])->name('help.community-live')->middleware('throttle:60,1');
+    Route::get('/bantuan/pemberitahuan', [HelpRequestController::class, 'notification'])->name('help.notification');
     Route::get('/bantuan/ringkasan', [HelpRequestController::class, 'residentLive'])->name('help.resident-live')->middleware('throttle:60,1');
     Route::get('/bantuan/tiket-realtime', [HelpRequestController::class, 'streamTicket'])->name('help.stream-ticket')->middleware('throttle:30,1');
     Route::get('/bantuan/{id}/status', [HelpRequestController::class, 'caseLive'])->whereNumber('id')->name('help.case-live')->middleware('throttle:60,1');
@@ -192,4 +198,22 @@ Route::view('/tentang-gratis', 'free-policy')->name('free.policy');
 Route::middleware('auth')->group(function () {
     Route::get('/pembaruan', [UpdateController::class, 'index'])->name('updates.index');
     Route::post('/pembaruan/periksa', [UpdateController::class, 'check'])->middleware('throttle:5,1')->name('updates.check');
+});
+Route::middleware('auth')->group(function () {
+    Route::get('/kas/persetujuan', [CashGovernanceController::class, 'index'])->name('cash.governance');
+    Route::post('/kas/persetujuan/aktifkan', [CashGovernanceController::class, 'enable'])->name('cash.governance.enable');
+    Route::post('/kas/persetujuan/{id}', [CashGovernanceController::class, 'decide'])->whereNumber('id')->name('cash.governance.decide');
+    Route::post('/kas/tutup-periode', [CashGovernanceController::class, 'close'])->name('cash.governance.close');
+    Route::post('/kas/laporan/{id}/terbitkan', [CashGovernanceController::class, 'publish'])->whereNumber('id')->name('cash.governance.publish');
+    Route::get('/ringkasan-kas', [CashGovernanceController::class, 'resident'])->name('cash.resident-report');
+});
+Route::middleware('auth')->group(function () {
+    Route::get('/lampiran-info/{kind}/{id}', [InfoAttachmentController::class, 'index'])->where(['kind' => 'pengumuman|agenda', 'id' => '[0-9]+'])->name('info.files');
+    Route::post('/lampiran-info/{kind}/{id}', [InfoAttachmentController::class, 'upload'])->where(['kind' => 'pengumuman|agenda', 'id' => '[0-9]+'])->middleware('throttle:10,1')->name('info.upload');
+    Route::post('/lampiran-info/{kind}/{id}/cabut', [InfoAttachmentController::class, 'revoke'])->where(['kind' => 'pengumuman|agenda', 'id' => '[0-9]+'])->name('info.revoke');
+    Route::get('/unduh-lampiran-info/{attachment}', [InfoAttachmentController::class, 'download'])->whereNumber('attachment')->name('info.download');
+});
+Route::middleware('auth')->group(function () {
+    Route::get('/logo-lingkungan', [CommunityLogoController::class, 'show'])->name('community.logo');
+    Route::post('/pengaturan-rt/logo', [CommunityLogoController::class, 'update'])->middleware('throttle:5,1')->name('community.logo.update');
 });

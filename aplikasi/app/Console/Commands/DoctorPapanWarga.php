@@ -21,6 +21,11 @@ class DoctorPapanWarga extends Command
 
             return self::FAILURE;
         }
+        if (! extension_loaded('bcmath') && ! extension_loaded('gmp')) {
+            $this->error('Aktifkan ekstensi PHP BCMath atau GMP untuk kesiapan Web Push.');
+
+            return self::FAILURE;
+        }
         if (! app()->environment('local', 'testing') || config('database.default') !== 'sqlite') {
             $this->error('Pemeriksaan ini hanya untuk SQLite lokal/testing; tidak menilai kesiapan produksi.');
 
@@ -38,7 +43,7 @@ class DoctorPapanWarga extends Command
             return self::FAILURE;
         }
         try {
-            $tables = ['migrations', 'communities', 'users', 'houses', 'families', 'family_members', 'resident_recoveries', 'dues_bills', 'dues_receipts', 'cash_entries', 'house_import_batches', 'help_requests', 'push_subscriptions', 'push_deliveries', 'family_import_batches', 'staff_recoveries', 'staff_access_audit', 'community_cameras', 'camera_grants', 'camera_access_events'];
+            $tables = ['migrations', 'communities', 'users', 'houses', 'families', 'family_members', 'resident_recoveries', 'dues_bills', 'dues_receipts', 'cash_entries', 'house_import_batches', 'help_requests', 'push_subscriptions', 'push_deliveries', 'family_import_batches', 'staff_recoveries', 'staff_access_audit', 'community_cameras', 'camera_grants', 'camera_access_events', 'cash_proposals', 'cash_periods', 'info_attachments', 'community_logos'];
             $missingTables = array_filter($tables, fn ($table) => ! Schema::hasTable($table));
             if ($missingTables) {
                 $this->error('Schema belum lengkap. Jalankan migrasi setelah backup.');

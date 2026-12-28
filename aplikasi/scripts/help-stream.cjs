@@ -57,7 +57,7 @@ const server=http.createServer((req,res)=>{
         req.resume();
         for(const c of clients) {
             if(c.grant.instance===grant.instance&&c.grant.community===grant.community&&
-                (c.grant.resident===null||c.grant.resident===grant.resident)&&c.grant.exp>Math.floor(Date.now()/1000)) send(c,'change');
+                c.grant.exp>Math.floor(Date.now()/1000)) send(c,'change');
         }
         res.writeHead(204).end();return;
     }
