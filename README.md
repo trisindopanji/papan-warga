@@ -7,7 +7,7 @@
 Gotong royong tetangga, informasi, dan administrasi RT/RW yang mudah diakses warga dan pengurus.</p>
 <p align="center"><strong>Prarilis pengujian 0.1.0-alpha.2 · Satu instalasi per RT · PWA responsif</strong></p>
 
-> **Status pengembangan:** v0.1.0-alpha.2 adalah prarilis pengujian. Paket resmi dan checksum tersedia setelah CI lulus pada [GitHub Releases](https://github.com/trisindopanji/papan-warga/releases). Hanya untuk percobaan dengan data fiktif, bukan aplikasi produksi atau layanan tanggap darurat. Jangan memakai data warga nyata atau transaksi sungguhan.
+> **Status pengembangan:** v0.1.0-alpha.2 adalah prarilis pengujian. Paket sumber resmi dan checksum tersedia pada [rilis v0.1.0-alpha.2](https://github.com/trisindopanji/papan-warga/releases/tag/v0.1.0-alpha.2). CI Windows dan Ubuntu PHP 8.3 lulus. Hanya untuk percobaan dengan data fiktif, bukan aplikasi produksi atau layanan tanggap darurat. Jangan memakai data warga nyata atau transaksi sungguhan.
 
 ## Visi utama: tetangga saling membantu
 
@@ -21,10 +21,26 @@ Pada alpha.2, alur **Minta bantuan** dan **Pantau bantuan RT** masih berupa simu
 
 Rumah terdaftar bukan bukti bahwa pelapor sedang berada di sana. GPS berasal dari perangkat saat laporan dibuat, bukan pelacakan langsung atau lokasi terverifikasi independen. Jangan sebarkan tangkapan layar lokasi, berkerumun, menghadapi ancaman, atau main hakim sendiri. Hubungi pengurus, petugas keamanan, atau layanan darurat setempat bila diperlukan. **Jangan mengandalkan simulasi ini untuk keadaan darurat nyata.** Lihat [panduan bantuan tetangga](aplikasi/PANDUAN.md#bantuan-tetangga-simulasi).
 
-## Tampilan aplikasi (data contoh versi awal)
+## Tampilan Papan Warga alpha.2
 
-<p align="center"><img src="assets/screenshots/dashboard-demo.png" width="780" alt="Dashboard pengurus dengan data contoh"></p>
-<p align="center"><img src="assets/screenshots/mobile-login.png" width="260" alt="Halaman masuk warga dengan tombol instal PWA"></p>
+Tangkapan layar langsung dari aplikasi v0.1.0-alpha.2 yang dijalankan secara lokal dengan akun dan data fiktif. Antarmuka responsif, menu ikon dan navigasi bawah pada HP. Bukan mockup.
+
+### Pengurus
+<p align="center">
+  <a href="assets/screenshots/alpha2-dashboard-desktop.png"><img src="assets/screenshots/alpha2-dashboard-desktop.png" width="780" alt="Dashboard pengurus alpha.2, notifikasi simulasi dan seluruh menu ikon desktop"></a>
+</p>
+
+### Warga dan tampilan mobile
+<p align="center">
+  <a href="assets/screenshots/alpha2-warga-beranda.png"><img src="assets/screenshots/alpha2-warga-beranda.png" width="235" alt="Beranda warga dan tombol minta bantuan"></a>
+  <a href="assets/screenshots/alpha2-warga-menu.png"><img src="assets/screenshots/alpha2-warga-menu.png" width="235" alt="Menu ikon warga dan navigasi bawah"></a>
+  <a href="assets/screenshots/alpha2-pengurus-mobile.png"><img src="assets/screenshots/alpha2-pengurus-mobile.png" width="235" alt="Menu pengurus versi mobile"></a>
+</p>
+
+### Pantau bantuan RT: simulasi laporan aktif
+<p align="center"><a href="assets/screenshots/alpha2-pantau-bantuan.png"><img src="assets/screenshots/alpha2-pantau-bantuan.png" width="290" alt="Papan bantuan RT dengan laporan simulasi aktif, nomor rumah dan patokan fiktif"></a></p>
+
+Contoh ini memakai lokasi manual fiktif tanpa GPS fisik. Warga terverifikasi satu RT dapat melihat laporan aktif dan pengurus berwenang memperbarui status. Klik gambar untuk melihat ukuran aslinya.
 
 ## Kenapa Papan Warga?
 Selain bantuan tetangga, Papan Warga membantu pengurus dan warga mengelola data lingkungan, pengumuman, kegiatan, iuran dan kas tanpa proses administrasi yang rumit. Tampilan menggunakan bahasa Indonesia, navigasi sederhana dan dukungan HP.
